@@ -3,13 +3,34 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  padding: 20px;
+  padding: 40px 20px;
   background-color: var(--bg-app);
+  background-image: 
+    radial-gradient(circle at 2px 2px, var(--border) 1px, transparent 0);
+  background-size: 32px 32px;
 }
 
-.canvas-card {
+/* .canvas-card {
   background: white;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  transition: transform 0.3s ease;
+  max-width: 100%;
+}
+
+canvas {
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  max-width: 100%;
+  height: auto !important;
+} */
+
+.canvas-card {
+  background: var(--bg-card); /* Now the background "lives" here */
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
   overflow: hidden;
   border: 1px solid var(--border);
@@ -18,19 +39,22 @@
 canvas {
   display: block;
   cursor: crosshair;
-  touch-action: none;
+  background: transparent; /* Keep this transparent so the card shows through */
 }
 
 .presence-indicator {
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: #f0fdf4;
-  color: #166534;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-weight: 600;
-  font-size: 0.85rem;
+  gap: 6px;
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid rgba(34, 197, 94, 0.2);
 }
 
 .share-container {
@@ -40,22 +64,27 @@ canvas {
 
 .toast-popup {
   position: absolute;
-  top: -35px;
+  top: -45px;
   left: 50%;
   transform: translateX(-50%);
-  background: #1e293b;
-  color: white;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 12px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
   white-space: nowrap;
-  animation: fadeInOut 2s ease-in-out;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  z-index: 100;
+  animation: fadeInOut 2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 @keyframes fadeInOut {
   0% {
     opacity: 0;
-    transform: translateX(-50%) translateY(5px);
+    transform: translateX(-50%) translateY(10px);
   }
   15% {
     opacity: 1;
@@ -67,6 +96,24 @@ canvas {
   }
   100% {
     opacity: 0;
-    transform: translateX(-50%) translateY(-5px);
+    transform: translateX(-50%) translateY(-10px);
+  }
+}
+
+@media (max-width: 768px) {
+  .whiteboard-wrapper {
+    padding: 10px;
+    align-items: flex-start;
+  }
+  
+  .canvas-card {
+    border-radius: var(--radius);
+  }
+}
+
+@media (max-width: 360px) {
+  .presence-indicator {
+    padding: 4px 10px;
+    font-size: 0.7rem;
   }
 }

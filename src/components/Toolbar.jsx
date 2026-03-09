@@ -1,12 +1,13 @@
 import React from "react";
-import { Trash2, Download, Users, Share2, Pencil, Eraser } from "lucide-react";
+import { Pencil, Eraser, Download, Trash2, Share2, Users, Sun, Moon } from "lucide-react";
 
 export default function Toolbar({
   color, setColor,
   size, setSize,
   isEraser, setIsEraser,
   onDownload, onClear, onShare,
-  copied, onlineUsers
+  copied, onlineUsers,
+  theme, toggleTheme
 }) {
   return (
     <div className="toolbar">
@@ -16,14 +17,14 @@ export default function Toolbar({
           className={`icon-btn ${!isEraser ? 'active' : ''}`}
           title="Pencil"
         >
-          <Pencil size={18} />
+          <Pencil size={20} />
         </button>
         <button 
           onClick={() => setIsEraser(true)} 
           className={`icon-btn ${isEraser ? 'active' : ''}`}
           title="Eraser"
         >
-          <Eraser size={18} />
+          <Eraser size={20} />
         </button>
       </div>
 
@@ -32,6 +33,7 @@ export default function Toolbar({
           type="color"
           value={color}
           onChange={(e) => setColor(e.target.value)}
+          className="color-input"
           disabled={isEraser}
         />
         <input
@@ -39,27 +41,34 @@ export default function Toolbar({
           min="1" max="25"
           value={size}
           onChange={(e) => setSize(parseInt(e.target.value))}
+          className="size-slider"
         />
       </div>
 
       <div className="tool-group">
         <div className="share-container">
           <button onClick={onShare} className="icon-btn" title="Share Room">
-            <Share2 size={18} />
+            <Share2 size={20} />
           </button>
           {copied && <span className="toast-popup">Copied!</span>}
         </div>
+        
         <button onClick={onDownload} className="icon-btn" title="Download PNG">
-          <Download size={18} />
+          <Download size={20} />
         </button>
+
         <button onClick={onClear} className="icon-btn danger" title="Clear Board">
-          <Trash2 size={18} />
+          <Trash2 size={20} />
+        </button>
+
+        <button onClick={toggleTheme} className="icon-btn theme-toggle">
+          {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
         </button>
       </div>
 
       <div className="presence-indicator">
         <Users size={16} />
-        <span>{onlineUsers} Online</span>
+        <span>{onlineUsers}</span>
       </div>
     </div>
   );

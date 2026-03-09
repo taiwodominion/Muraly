@@ -3,8 +3,9 @@ import { supabase } from "../lib/supabase";
 import useDraw from "../hooks/useDraw";
 import Toolbar from "./Toolbar";
 import "../css/Whiteboard.css";
+import "../css/Toolbar.css";
 
-function DrawingBoard({ roomId }) {
+function DrawingBoard({ roomId, theme, toggleTheme }) {
   const [color, setColor] = useState("#4f46e5");
   const [size, setSize] = useState(5);
   const [isEraser, setIsEraser] = useState(false);
@@ -12,11 +13,12 @@ function DrawingBoard({ roomId }) {
   const [channel, setChannel] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState(1);
 
-  const renderLine = useCallback((ctx, { currentPoint, prevPoint, color, size }) => {
+  const renderLine = useCallback((ctx, { currentPoint, prevPoint, color, size, mode }) => {
     if (!prevPoint || !currentPoint) return;
     const { width, height } = ctx.canvas;
 
     ctx.beginPath();
+    ctx.globalCompositeOperation = mode === "eraser" ? "destination-out" : "source-over";
     ctx.lineWidth = size;
     ctx.strokeStyle = color;
     ctx.lineJoin = "round";
@@ -24,6 +26,7 @@ function DrawingBoard({ roomId }) {
     ctx.moveTo(prevPoint.x * width, prevPoint.y * height);
     ctx.lineTo(currentPoint.x * width, currentPoint.y * height);
     ctx.stroke();
+    ctx.globalCompositeOperation = "source-over";
   }, []);
 
   useEffect(() => {
@@ -66,15 +69,22 @@ function DrawingBoard({ roomId }) {
       });
 
     setChannel(roomChannel);
-    return () => { supabase.removeChannel(roomChannel); };
+    return () => {
+      supabase.removeChannel(roomChannel);
+    };
   }, [roomId, renderLine]);
 
   const { canvasRef, startDrawing, draw, stopDrawing } = useDraw(
     async ({ ctx, currentPoint, prevPoint }) => {
-      const drawColor = isEraser ? "#ffffff" : color;
-      const drawSize = isEraser ? size * 4 : size; // Eraser is usually chunkier
+      const mode = isEraser ? "eraser" : "draw";
+      const drawData = { 
+        currentPoint, 
+        prevPoint, 
+        color: isEraser ? "rgba(0,0,0,1)" : color, 
+        size: isEraser ? size * 4 : size,
+        mode 
+      };
 
-      const drawData = { currentPoint, prevPoint, color: drawColor, size: drawSize };
       renderLine(ctx, drawData);
 
       if (channel) {
@@ -107,19 +117,24 @@ function DrawingBoard({ roomId }) {
   };
 
   return (
-    <div className="whiteboard-container">
-      <Toolbar 
-        color={color} setColor={setColor}
-        size={size} setSize={setSize}
-        isEraser={isEraser} setIsEraser={setIsEraser}
+    <div className="whiteboard-wrapper">
+      <Toolbar
+        color={color}
+        setColor={setColor}
+        size={size}
+        setSize={setSize}
+        isEraser={isEraser}
+        setIsEraser={setIsEraser}
         onDownload={handleDownload}
         onClear={handleClear}
         onShare={handleShare}
+        theme={theme}
+        toggleTheme={toggleTheme}
         copied={copied}
         onlineUsers={onlineUsers}
       />
 
-      <div className="canvas-wrapper">
+      <div className="canvas-card">
         <canvas
           ref={canvasRef}
           onMouseDown={startDrawing}
