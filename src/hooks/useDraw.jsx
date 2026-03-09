@@ -5,8 +5,6 @@ function useDraw(onDraw) {
   const canvasRef = useRef(null);
   const prevPoint = useRef(null);
 
-  // Converts mouse/touch coordinates to a 0-1 scale relative to canvas size
-  // This ensures the drawing looks the same on a small phone vs a big monitor
   const getPoint = (e) => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
@@ -34,10 +32,8 @@ function useDraw(onDraw) {
 
     if (!currentPoint || !ctx) return;
 
-    // Trigger the callback we defined in DrawingBoard.jsx
     onDraw({ ctx, currentPoint, prevPoint: prevPoint.current });
     
-    // Update the "previous" point to the current one for the next frame
     prevPoint.current = currentPoint;
   };
 
@@ -46,7 +42,6 @@ function useDraw(onDraw) {
     prevPoint.current = null;
   };
 
-  // Clean up mouse events if the user leaves the window while drawing
   useEffect(() => {
     const handleMouseUp = () => stopDrawing();
     window.addEventListener('mouseup', handleMouseUp);
