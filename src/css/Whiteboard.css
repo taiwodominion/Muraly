@@ -1,0 +1,22 @@
+.whiteboard-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  background-color: var(--bg-app);
+}
+
+.canvas-card {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+canvas {
+  display: block;
+  cursor: crosshair;
+  touch-action: none; /* Stops phone scrolling while drawing */
+}
